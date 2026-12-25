@@ -4,9 +4,9 @@ Open-source robot-side runtime for managed connectivity, remote debugging and ro
 
 ## Role in ReinLatch
 
-This project provides the robot-side connectivity used in earlier RoboTunnel experiments. ReinLatch explores what happens when a household lends one robot capability to another person or AI and later takes it back.
+RoboTunnel began as a connectivity and remote operations experiment. [ReinLatch](https://reinlatch.link) focuses on **delegation and revocation of robot control authority**. If an owner revokes a technician’s permission to pan a camera, what happens to a command already in the queue?
 
-A future adapter could check a grant before dispatch and report whether an old request was denied. Video output, queued work and physical movement require separate observations. These are proposed extensions. Connection authentication alone cannot provide those receipts.
+This agent is a candidate for a device-side adapter that would check the grant just before dispatch and return a receipt recording acceptance or rejection. Video output, queued work and physical movement require separate observations. These are proposed extensions. Connection authentication alone cannot provide those receipts.
 
 RoboTunnel Agent is the open-source process that runs on your robot. It keeps the robot reachable for operations and debugging, owns the robot-side trust boundary, and hosts the local skill surface used by the CLI and Discord integrations.
 
@@ -67,7 +67,20 @@ cargo build --release --bin robotunnel-agent
 
 ### Step 2. Configure the robot
 
-Review [agent configuration](config/agent.toml) and set the platform API URL to your own deployment. For a managed installation, review [the installer](scripts/install-agent.sh) and [its template](scripts/install-agent.config.example). Set `PLATFORM_BASE_URL` and `AGENT_DOWNLOAD_BASE_URL` explicitly to trusted hosts. Check any manifest URLs and keys with the operator before running it. Keep private configuration out of Git.
+For a source build, set `api_url` under `[platform]` in your private copy of the [agent configuration](config/agent.toml). The `RT_API_URL` environment variable overrides that field. Replace the example origin with your verified gateway before starting the process.
+
+```bash
+export RT_API_URL=https://api.example.org
+```
+
+For a managed installation, review the [installer](scripts/install-agent.sh) and copy [its template](scripts/install-agent.config.example) outside the repository. Replace both placeholders in that copy.
+
+```bash
+PLATFORM_BASE_URL="https://api.example.org"
+AGENT_DOWNLOAD_BASE_URL="https://downloads.example.org/agent"
+```
+
+Check the release manifest and its download targets. On reinstall, the installer can also try the saved `api_url` when checking an existing key. Review that value before running the script, even if you set a new platform URL. After reviewing the remaining settings and supplying the required registration details, run `bash scripts/install-agent.sh /path/to/your/install-agent.config` from the repository root.
 
 ### Step 3. Start a managed debug session
 
@@ -250,12 +263,10 @@ Trust is a product feature, not a footer note.
 - Robot OS: Ubuntu 20.04+ / Debian 11+
 - ROS 2: Humble / Iron / Jazzy
 - Primary promise: robot operations foundation for ROS 2 robots behind NAT
-- Supported onboarding path: hosted RoboTunnel platform
-- Expert path still supported: `robotunnel connect`
-- Advanced option exists: `PLATFORM_BASE_URL` can be overridden for internal or experimental setups
-- Not the current promise: self-hosted platform support, generic IoT coverage, or mature fleet operations
+- Managed sessions require an operator-provided platform and a compatible CLI. The former hosted onboarding service is retired.
+- Expert path: `robotunnel connect`
 
-See the [project overview](https://reinlatch.link/) for the simulation and research context.
+Building the agent alone does not provision the gateway, signaling service or relay.
 
 ## Roadmap
 
