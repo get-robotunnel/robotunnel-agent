@@ -1,21 +1,12 @@
-<div align="center">
-
 # RoboTunnel Agent
 
-**Robot operations infrastructure that actually works.**
+Open-source robot-side runtime for managed connectivity, remote debugging and robot operations. [License](LICENSE) · [ReinLatch](https://reinlatch.link)
 
-*Open-source robot-side runtime for managed connectivity, debug sessions, and robot operations workflows.*
+## Role in ReinLatch
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Rust 1.75+](https://img.shields.io/badge/rust-1.75+-orange.svg)](https://www.rust-lang.org)
-[![Build](https://img.shields.io/badge/build-passing-brightgreen.svg)](#)
-[![Version](https://img.shields.io/badge/version-0.3.0-informational.svg)](#)
+This project provides the robot-side connectivity used in earlier RoboTunnel experiments. ReinLatch explores what happens when a household lends one robot capability to another person or AI and later takes it back.
 
-</div>
-
----
-
-Official website: [robotunnel.io](https://robotunnel.io)
+A future adapter could check a grant before dispatch and report whether an old request was denied. Video output, queued work and physical movement require separate observations. These are proposed extensions. Connection authentication alone cannot provide those receipts.
 
 RoboTunnel Agent is the open-source process that runs on your robot. It keeps the robot reachable for operations and debugging, owns the robot-side trust boundary, and hosts the local skill surface used by the CLI and Discord integrations.
 
@@ -64,33 +55,19 @@ Developer                               Team
 
 ## Quick Start
 
-### Step 1. Install the CLI on your development machine
+### Step 1. Prepare a trusted deployment
+
+The former public download and API hosts have been retired. Older packages and examples can still refer to them. Inspect all endpoint settings before using a token, running an installer or starting the agent. The project website serves documentation only.
+
+Obtain a compatible CLI from your deployment administrator. Configure it for your verified platform before authentication. For a local source build of the agent, run the following in the repository root.
 
 ```bash
-curl -fsSL https://downloads.robotunnel.io/install.sh -o install-robotunnel.sh
-bash install-robotunnel.sh
+cargo build --release --bin robotunnel-agent
 ```
 
-Authenticate once with your platform token:
+### Step 2. Configure the robot
 
-```bash
-robotunnel init "<platform-token>"
-```
-
-### Step 2. Install the agent on the robot
-
-```bash
-curl -fsSL https://downloads.robotunnel.io/agent/install-agent.sh -o install-agent.sh
-curl -fsSL https://downloads.robotunnel.io/agent/install-agent.config.example -o install-agent.config
-
-# Edit install-agent.config:
-# - RT_KEY
-# - ROBOT_NAME (optional; defaults to hostname)
-# - PLATFORM_BASE_URL (optional; only for self-hosted platform)
-
-chmod +x install-agent.sh
-./install-agent.sh ./install-agent.config
-```
+Review [agent configuration](config/agent.toml) and set the platform API URL to your own deployment. For a managed installation, review [the installer](scripts/install-agent.sh) and [its template](scripts/install-agent.config.example). Set `PLATFORM_BASE_URL` and `AGENT_DOWNLOAD_BASE_URL` explicitly to trusted hosts. Check any manifest URLs and keys with the operator before running it. Keep private configuration out of Git.
 
 ### Step 3. Start a managed debug session
 
@@ -278,7 +255,7 @@ Trust is a product feature, not a footer note.
 - Advanced option exists: `PLATFORM_BASE_URL` can be overridden for internal or experimental setups
 - Not the current promise: self-hosted platform support, generic IoT coverage, or mature fleet operations
 
-If you want the deeper installation, support-flow, or reference docs, use the public docs at [robotunnel.io/docs](https://robotunnel.io/docs/).
+See the [project overview](https://reinlatch.link/) for the simulation and research context.
 
 ## Roadmap
 
